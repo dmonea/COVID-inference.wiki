@@ -22,7 +22,28 @@ https://ocw.cs.pub.ro/courses/mps/proiect/proiect-1
 
 # Stabilit și documentat în GitHub
 ## Limbaj de programare folosit
+python3
 
 ## Framework-uri
 
 ## Biblioteci
+import datetime
+import re
+import datefinder
+import os
+import json
+import argparse
+import sklearn
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from constants import *
+from dateutil.parser import parse
+from pandas.io.parsers import ParserError
+from dateparser.search import search_dates
+
+# Coding Style (conform standardului PEP-8)
+pip/pip3 install pep8
+pep8 --first file.py
+
+
