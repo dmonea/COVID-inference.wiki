@@ -47,510 +47,391 @@ python3
 * pip/pip3 install pep8
 * pep8 --first file.py
 
-An Introduction to PEP-8
-The Python programming language has evolved over the past year as one of the most favourite programming languages. This language is relatively easy to learn than most of the programming languages. It is a multi-paradigm, it has lots of open source modules that add up the utility of the language and it is gaining popularity in data science and web development community.
+We follow the [PEP8 style guide for Python](http://www.python.org/dev/peps/pep-0008/).  Docstrings follow [PEP257](http://www.python.org/dev/peps/pep-0257/). The rest of the document describes additions and clarifications to the PEP documents that we follow at Khan Academy.
 
-However, you can use the benefits of Python only when you know how to express better with your code. Python was made with some goals in mind, these goals can be seen when you type import this.
+You can use `make lint` from the top level of the website source tree to run a pep8 check over all the source code or `make linc` to check only files you've changed. You should aim to not introduce any new violations, before checking in code.
 
-import this
-The Zen of Python, by Tim Peters
+## Indentation
 
-Beautiful is better than ugly.
-Explicit is better than implicit.
-Simple is better than complex.
-Complex is better than complicated.
-Flat is better than nested.
-Sparse is better than dense.
-Readability counts.
-Special cases aren't special enough to break the rules.
-Although practicality beats purity.
-Errors should never pass silently.
-Unless explicitly silenced.
-In the face of ambiguity, refuse the temptation to guess.
-There should be one-- and preferably only one --obvious way to do it.
-Although that way may not be obvious at first unless you're Dutch.
-Now is better than never.
-Although never is often better than *right* now.
-If the implementation is hard to explain, it's a bad idea.
-If the implementation is easy to explain, it may be a good idea.
-Namespaces are one honking great idea -- let's do more of those!
-The above are the 20 principles that Python programming uses. You also see "Readability Counts" in the output above, which should be your main concern while writing code: other programmers or data scientists should understand and should be able to contribute to your code so that it can solve the task at hand.
+Use 4 spaces -- never tabs -- for indentation.
 
-The following sections will give you some more insights into how you can accomplish the above!
+This is a strict rule and ignoring this can (has) cause(d) bugs.
 
+## \_\_init\_\_.py
 
-Indentation
-When programming in Python, indentation is something that you will definitely use. However, you should be careful with it, as it can lead to syntax errors. The recommendation is therefore to use 4 spaces for indentation. For example, this statement uses 4 spaces of indentation:
+Unless an exception is explicitly allowed by a codebase owner (Kamens or Jason, for now), `__init__.py` files should be empty.
 
-if True:
-    print("If works")
-And also this for loop with print statement is indented with 4 spaces:
+> *Rationale:* when you do `import foo.bar` python imports two files: `foo/bar.py`, and `foo/__init__.py`. If `foo/__init__.py` has imports of its own, those will be run as well -- even if you don’t plan to run any of the code defined in `__init__.py`. This slows down execution, and worse causes circular-import problems that could be entirely avoided.
 
-for element in range(0, 5):
-    print(element)
-When you write a big expression, it is best to keep the expression vertically aligned. When you do this, you'll create a "hanging indent".
+If you have code that you think every user of every function inside this directory needs to run first, `__init__.py` may be appropriate, but you should also consider just creating a function that executes that code, and running the function at the top level (that is, not indented) inside each file in your directory. This makes it more obvious what's going on, and also makes it easier to special-case certain files if the need ever arises.
 
-Here are some examples of the hanging indent in big expressions, which show some variations of how you can use it:
+Using `__init__.py` to bring variables from sub-modules into the main module space totally defeats the point of having sub-modules in the first place; don’t do it.
 
-value = square_of_numbers(num1, num2,
-                       num3, num4)
-def square_of_number(
-     num1, num2, num3, 
-     num4):
- return num1**2, num2**2, num3**2, num4**2
-value = square_of_numbers(
-              num1, num2,
-              num3, num4)
-list_of_people = [
- "Rama",
- "John",
- "Shiva"
-]
-dict_of_people_ages = {
- "ram": 25,
- "john": 29,
- "shiva": 26
-}
-Every developer, working with Python or another programming language, asks him or herself the question at some point whether to use tabs or spaces for indentation. The difference between tabs and spaces is an ongoing discussion in the community. Check out, for example, this article.
+For more discussion, see http://stackoverflow.com/questions/1944569/how-do-i-write-good-correct-init-py-files.
 
-Generally, spaces are the preferred indentation means but if you find some Python scripts already using the tabs, you should go on doing indentation with tabs. Otherwise, you should change the indentation of all the expressions in your script with spaces.
+## Imports
 
-Note that Python 3 doesn't allow mixing tabs and spaces for indentation. That's why you should choose one of the two and stick with it!
+### from...import
 
+Only import entire modules, never individual symbols from a module. For top-level modules, that means `import foo`. For sub-modules, you can do either `import foo.bar` or `from foo import bar`.
+```py
+import auth_util                      # module import: importing the file auth_util.py
+import auth.oauth_credentials         # module import: importing the file auth/oauth_credentials.py
+from auth import oauth_credentials    # module import: importing the file auth/oauth_credentials.py
+from auth_util import get_response    # BAD: symbol import: importing the function get_response from auth_util.py
+from auth_util import Authorize       # BAD: symbol import: importing the class Authorize from auth_util.py
+from auth_util import AUTH_HOST       # BAD: symbol import: importing the variable AUTH_HOST from auth_util.py
+```
+*Exception:* for third-party code, where the module documentation explicitly says to import individual symbols.
 
-Maximum Line Length
-Generally, it's good to aim for a line length of 79 characters in your Python code.
+If the basename of a sub-module is generic, prefer the import form to the from form, otherwise either is fine:
 
-Following this target number has many advantages. A couple of them are the following:
+```py
+import auth.models                   # code uses auth.models.Token -- clear
 
-It is possible to open files side by side to compare;
-You can view the whole expression without scrolling horizontally which adds to better readability and understanding of the code.
-Comments should have 72 characters of line length. You'll learn more about the most common conventions for comments later on in this tutorial!
+from auth import models              # code uses models.Token -- ambiguous!
 
-In the end, it is up to you what coding conventions and style you like to follow if you are working in a small group and it is acceptable for most of the developers to divert from the maximum line length guideline. However, if you are making or contributing to an open source project, you'll probably want and/or need to comply with the maximum line length rule that is set out by PEP-8.
+from auth import oauth_credentials   # code uses oauth_credentials.Token -- clear
+```
 
-While using the + operator, you can better use a proper line break, which makes your code easier to understand:
+> Rationale: This is the single best -- and easiest -- way to avoid the circular-import problem. To simplify, when you say `import x`, Python executes the `x.py` file, but doesn't need to get any attributes from it.  When you say `from x import foo`, Python needs `x.py` to be executed enough that `foo` is defined in it.  When `x` does a 'from-import' from `y`, and `y` does a 'from-import' from `x`, the circular import can succeed if a partial module is enough (as it will be with `import x`), but it can fail if the circularity happens before the needed attribute is defined (as it might be with `from x import foo`).
 
-You should use...	You should avoid...
-total = (A +
-         B +
-         C)
+> *Side note:* While this rule helps with most circular-import problems, it doesn’t help with all: a module `x` may still need symbols from a module `y` while `x` is still being imported. For instance, if you say `class xclass(y.yclass): ...`, Python needs the `yclass` attribute at import-time.
 
-total = (A
-         +   B
-         +   C)
+The downside of this rule is that code gets more verbose: where before you could do
 
-Alternatively, you could also write:
+```py
+from possibly_a_very_long_name import MyClass
+[...]
+m = MyClass(...)
+```
 
-total = A
-        + B
-        + C
-In short, you can add a break before or after a binary operator, as long as you are consistent. If you're writing new code, you should try to follow the last option that was presented, where you add a break before the binary operator.
+now you have to do
 
+```py
+import possibly_a_very_long_name
+[...]
+m = possibly_a_very_long_name.MyClass(...)
+```
 
-Blank Lines
-In Python scripts, top-level function and classes are separated by two blank lines. Method definitions inside classes should be separated by one blank line. You can see this clearly in the following example:
+I argue, though, this verbiage is beneficial: in the same way that self.xxx is an immediate sign at the point of use that xxx is a member of the current class, x.MyClass is an immediate sign that MyClass comes from file x (which often tells you more about what MyClass is for, and makes it easier to find in the source as well). This often tells you enough that you can continue reading the code, without needing a context switch to look up the where MyClass is defined and what it says.
 
-class SwapTestSuite(unittest.TestCase):
+### absolute_import
+
+Always use `from __future__ import absolute_import` as the first
+import in your source file.  Do not use relative imports (`from
+. import foo`) unless you have to.
+
+> *Rationale:* Suppose you have both `intl.py` and
+`content/videos/intl.py`, and you say `import intl` in your source
+file.  Without absolute-imports, what gets imported depends on where
+your source file lives (in content/videos or elsewhere), which is
+confusing.  By making all imports be related to the repository-root,
+it avoids ambiguity, making it easier for code readers -- and code
+writers! -- to figure out the exact file that's being imported.
+
+The reason not to use relative imports is to avoid two ways of doing
+things: some people importing a module as an absolute path and some as
+a relative path makes it harder for readers to understand, harder to
+do tooling, and so forth.  (We could have settled on _always_ using
+relative imports, but combining the two does not make sense.)
+Sometimes, when you're doing fancy things with import hooks or the
+like you have to use relative imports, but minimize these cases.
+
+This means that all non-system imports will be specified relative to
+the root of the KA python tree.
+
+### Import style
+
+All imports should be at the top of the file, separated (by blank lines) into three sections: system imports, third-party imports (including appengine), and khan academy-written imports. Note that imports from `third_party` and `shared` are considered "third party" even if they are maintained by Khan Academy and only used in webapp.
+
+> *Rationale:* When I see autocomplete.foo() in the code, and I want to know what it does, it’s helpful to know if I should be looking on the web (because autocomplete is part of the python distribution), or in the local source tree (because autocomplete is written by us). It’s also helpful to know if it’s code we wrote (and the barrier to hacking on it is low) or code someone else wrote (which means it may be easier to just work around any problems I have with it). The three sections tell me that with just a quick glance at the top of the file. Plus, since each section is alphabetical, it’s easy for me to find the import within the section.
+
+Alphabetical sorting is by the main module name (so second word of the line), and ignores case:
+
+```py
+import api
+from app import App
+from app import Zebra
+import auth_models
+import NonExistentModule
+[...]
+```
+
+Here are some constructs that are not consistent with this style rule:
+```py
+from app import App, Zebra    # BAD: two imports on the same line
+import .models                # BAD: relative import.  Alternative: from <curmodule> import models
+```
+
+## Docstrings
+
+All non-trivial methods should have docstrings. Docstrings should follow guidelines here: [PEP257](http://www.python.org/dev/peps/pep-0257/).  For more examples, see the [Google style guide](https://google.github.io/styleguide/pyguide.html#Comments) around docstrings.
+
+To summarize: There are two types of docstrings, long-form and short-form.
+
+A short-form docstring fits entirely on one line, including the triple quotes. It is used for simple functions, especially (though by no means exclusively) ones that are not part of a public API:
+
+```py
+"""Return a user-readable form of a Frobnozz, html-escaped."""
+```
+
+Note that the text is specified as an action (“return”) rather than a description (“returns”). This has the added advantage of taking less space, so the comment is more likely to fit on a single line. :-)
+
+If the description spills past one line, you should move to the long-form docstring: a summary line (one physical line) starting with a triple-quote ("""), terminated by a period, question mark, or exclamation point, followed by a blank line, followed by the rest of the doc string starting at the same cursor position as the first quote of the first line, ending with triple-quotes on a line by themselves. (Unlike what the BDFL suggests in PEP 257, we do not put a blank line before the ending quotes.)
+
+```py
+"""This comment serves to demonstrate the format of a docstring.
+
+Note that the summary line is always at most one line long, and
+on the same line as the opening triple-quote, and with no spaces
+between the triple-quote and the text.  Always use double-quotes
+(") rather than single-quotes (') for your docstring.   (This
+lets us reserve ''' (3 single-quotes) as a way of commenting out
+big blocks of code.
+"""
+```
+
+A function (including methods and generators) must have a docstring, unless it meets all of the following criteria:
+
+- not externally visible
+- very short
+- obvious
+
+The docstring should describe the function's calling syntax and its semantics, not its implementation.
+
+The docstring should end with the following special sections (see [the Google style guide](https://google.github.io/styleguide/pyguide.html?showone=Comments#Comments) for more details).
+
+- **Arguments:** List each parameter by name, and a description of it. The description can span several lines (use a hanging indent if so). Use instead of "Args". 
+- **Returns:** (or **Yields:** for generators): Describe the type and semantics of the return value. If the function only returns None, this section is not required.
+- **Raises:** List all exceptions that are relevant to the interface.
+
+Classes should follow a similar format: a single line describing the class, plus more details, but instead of Arguments/Returns/Raises, it should have an Attributes: section that lists and describes the public attributes of the class (if any).
+
+Modules (files) should have a docstring too, at the top of the file, starting with the usual one-line summary:  
+```py
+"""One line summary.
+
+Longer description.
+"""
+```
+
+> Rationale: People will read a piece of code many more times than they will write it. Time spent documenting at write-time more than pays off at read time. What is obvious to you as the code-author, well versed in the module where this function lives, may not be at all obvious to a code reader, who is possibly jumping into this function from some unrelated part of the codebase.
+
+The rules here may seem like overkill, especially the need to document every argument and return value. I can say from experience two things: it often does seem like overkill when writing it (especially when the docstring is longer than the function!) but I've almost never thought it was overkill when reading unfamiliar code. You may find, as you write the docstring, you're putting down something that wasn't as obvious as you thought it was:
+
+```py
+def WriteTimestamp(now):
+    """Write the current time to stdout in an arbitrary user-readable format.
+
+    Arguments:
+        now: the current time as a time_t. Should be time.time() except for tests.
     """
-        Swap Operation Test Case
-    """
-    def setUp(self):
-        self.a = 1
-        self.b = 2
+    ...
+```
 
-    def test_swap_operations(self):
-        instance = Swap(self.a,self.b)
-        value1, value2 =instance.get_swap_values()
-        self.assertEqual(self.a, value2)
-        self.assertEqual(self.b, value1)
+Even though the meaning of now may seem obvious, it's not obvious that it's only being passed in so it can be mocked out for tests. Its type also isn't obvious (a time_t? a tuple? a datetime object?), so it's nice to have that documented as well.
 
+## Top of the file
 
-class OddOrEvenTestSuite(unittest.TestCase):
-    """
-        This is the Odd or Even Test case Suite
-    """
-    def setUp(self):
-        self.value1 = 1
-        self.value2 = 2
+Start your file with a module docstring. Do not put a shebang line (`#!/usr/bin/python`) or copyright notice, or anything else.  Follow the docstring with your imports; don't put an `__author__` line.
 
-    def test_odd_even_operations(self):
-        instance1 = OddOrEven(self.value1)
-        instance2 = OddOrEven(self.value2)
-        message1 = instance1.get_odd_or_even()
-        message2 = instance2.get_odd_or_even()
-        self.assertEqual(message1, 'Odd')
-        self.assertEqual(message2, 'Even')
-The classes SwapTestSuite and OddOrEvenTestSuite are separated by two blank lines, whereas the method definitions, such as .setUp() and .test_swap_operations() only have one blank line to separate them.
+> *Exception:* if the python file is meant to be executable, it should start with the following shebang line:
 
+>```py
+>#!/usr/bin/env python
+>```
 
-Whitespaces in Expressions and Statements
-You should try to avoid whitespaces when you see your code is written just like in the following examples:
+> *Rationale:* a shebang line is useless for non-executable files. An `__author__` line just gets out of date, and is better determined by looking at source control history in any case. Code is automatically copyrighted; a copyright line doesn't help. No need to put this useless boilerplate at the top of the file!
 
-You should use...	You should avoid...
-func(data, {pivot: 4})
+TODO(csilvers): should we put in a line indicating licensing?
 
-func( data, { pivot: 4 } )
+## Symbol naming
 
-indexes = (0,)
+When naming a top-level symbol -- function, class, or variable -- use
+a leading underscore if the symbol is private to the module: that is,
+nobody may reference that symbol except for code in the module itself
+and its associate test file(s).
 
-indexes = (0, )
+Modules themselves may have names starting with a leading underscore
+to mean that all symbols in that module are private to the _package_
+the symbols is in.  A "package" is basically the top-level directory
+that the module is under, within webapp.  (Example packages are
+"content", "login", and "missions.")  Note that an underscored symbol
+within an underscored module is still considered private to the
+module.
 
-if x == 4: print x, y; x, y = y, x
+Inside a class, use a leading underscore to indicate a symbol (method
+or class variable) is private to that class and its subclasses.  If
+you want a symbol to be private to the class itself, and not even
+visible to subclasses, use a leading double-underscore.
 
-if x == 4 : print x , y ; x , y = y , x
+## Unused variables
 
-spam(1)
+If you want to assign a value to a variable that will not be used again, name the variable either `_` (python convention) or `unused_<something>` (less-well-known python convention).  This will keep our lint checkers from complaining.
 
-spam (1)
+## Splitting lines
 
-dct['key'] = lst[index]
+Using PEP8 as a guideline for Python formatting runs us head-long into a great debate: the 79-character line limit. For better or worse, the PEP8 limit is part of the lint check for Khan Academy's Python code.
 
-dct ['key'] = lst [index]
+> Rationale: short lines have benefits, including:
 
-x = 1
-y = 2
-long_variable = 3
+> - Broad tool support. Code is read more frequently than it is written, often by those whose tools don't match the original author. Short lines are always well-supported. Many tools only naively support long lines (`<pre>` tags and most terminal tools), and no editor wraps long lines intelligently enough in all cases.
+> - Side-by-side code windows. Try it out, it's great.
+> - A free gut check. It's easy to reach 100 or 200 columns when writing complex expressions or nesting deeply. If this indicates unclear code, future readers would appreciate a quick refactoring.
 
-x             = 1
-y             = 2
-long_variable = 3
+> Of course having a hard limit for line length is silly. Any reasonable limit runs into a case where breaking the rule produces better code. However, having unnecessarily long lines scattered about due to assumptions about a reader's tools is also silly.
 
-ham[1:9], ham[1:9:3], ham[:9:3], ham[1::3], ham[1:9:]
-ham[lower:upper], ham[lower:upper:], ham[lower::step]
-ham[lower+offset : upper+offset]
-ham[: upper_fn(x) : step_fn(x)], ham[:: step_fn(x)]
-ham[lower + offset : upper + offset]
+Python expressions end with a newline, not a semicolon, unlike many C-based languages. The trick is that lines can be continued within parentheses, brackets, and braces, or following a backslash. Parentheses are recommended. Backslashes should be avoided.
 
-ham[lower + offset:upper + offset]
-ham[1: 9], ham[1 :9], ham[1:9 :3]
-ham[lower : : upper]
-ham[ : upper]
-
-i = i + 1
-submitted += 1
-x = x2 - 1
-hypot2 = xx + yy
-c = (a+b)  (a-b)
-
-i=i+1
-submitted +=1
-x = x  2 - 1
-hypot2 = x  x + y  y
-c = (a + b)  (a - b)
-
-def complex(real, imag=0.0):
-    return magic(r=real, i=imag)
-
-def complex(real, imag = 0.0):
-    return magic(r = real, i = imag)
-
-def munge(input: AnyStr): ...
-def munge() -> AnyStr: ...
-
-def munge(input:AnyStr): ...
-def munge()->PosInt: ...
-
-def munge(sep: AnyStr = None): ...
-def munge(input: AnyStr, sep: AnyStr = None, limit=1000): ...
-
-def munge(input: AnyStr=None): ...
-def munge(input: AnyStr, limit = 1000): ...
-
-if foo == 'blah':
-    do_blah_thing()
-do_one()
-do_two()
-do_three()
-
-if foo == 'blah': do_blah_thing()
-do_one(); do_two(); do_three() 
+```py
+>>> True and (True or
+...           False)
 
 
-or
+>>> [x * x
+...  for x
+...  in xrange(0, 10)
+...  if x % 2]
 
 
-if foo == 'blah': do_blah_thing()
-for x in lst: total += x
-while t < 10: t = delay() 
+>>> {'Earth': 1,
+...  'Jupiter': 5.3,
+...  'Saturn': 9}
+```
 
- 
+Notably, splitting string literals doesn't require use of the + operator. Adjacent literals are automatically combined.
 
-or
+```py
+>>> twist = 'Peter Piper ' 'split a set ' 'of simple strings'
+>>> twist
+'Peter Piper split a set of simple strings'
+```
 
+This makes splitting long messages easy.
 
- 
-if foo == 'blah': do_blah_thing()
-else: do_non_blah_thing()
+```py
+>>> twist = ('Peter Piper '
+...          'split a set '
+...          'of simple strings')
+```
 
-try: something()
-finally: cleanup()
+Because Python's indentation style is unlike many C-based languages, your editor might need some cajoling to support it.
 
-do_one(); do_two(); do_three(long, argument,list, like, this)
+- Emacs has great support out of the box via `python-mode`.
+- Vim needs some help. Installing [this indent script by Eric Mc Sween](http://www.vim.org/scripts/script.php?script_id=974) will get you there.
 
-if foo == 'blah': one(); two(); three()
+Examples of line splitting from our code:
 
-FILES = ('setup.cfg',)
+```py
+BAD:  zero_duration_videos = video_models.Video.all().filter("duration =", 0).fetch(10000)
 
-FILES = 'setup.cfg',
+GOOD: zero_duration_videos = (video_models.Video.all()
+                        .filter("duration =", 0)
+                        .fetch(10000))
+```
 
-FILES = [
-    'setup.cfg',
-    'tox.ini',
+```py
+# BAD:
+return current_app.response_class("OAuth error. %s" % e.message, status=401, headers=build_authenticate_header(realm="http://www.khanacademy.org"))
+
+# GOOD:
+return current_app.response_class(
+    "OAuth error. %s" % e.message, status=401,
+    headers=build_authenticate_header(realm="http://www.khanacademy.org"))
+```
+
+```py
+# Bad:
+kwargs = dict((str(key), value) for key, value in topic_json.iteritems() if key in ['id', 'title', 'standalone_title', 'description', 'tags', 'hide'])
+# Good:
+kwargs = dict((str(key), value)
+              for key, value in topic_json.iteritems()
+              if key in ['id', 'title', 'standalone_title',
+                         'description', 'tags', 'hide'])
+```
+
+## Splitting tricky lines
+
+There are cases where line splitting doesn't feel nice. Let's look at a few of them, sigh, and move on.
+
+This long method reference needs surrounding parens and splits the line before the dot operator:
+
+```py
+# Bad:
+badge_name = badges.topic_exercise_badges.TopicExerciseBadge.name_for_topic_key_name(self.key().name())
+# Good:
+badge_name = (badges.topic_exercise_badges.TopicExerciseBadge
+              .name_for_topic_key_name(self.key().name()))
+```
+
+This long string path needs to be split.
+
+```py
+# Bad:
+self.redirect("/class_profile?selected_graph_type=%s&coach_email=%s&graph_query_params=%s" %
+        (self.GRAPH_TYPE, urllib.quote(coach.email), urllib.quote(urllib.quote(self.request.query_string))))
+# Good:
+self.redirect(
+    "/class_profile?selected_graph_type=%s&coach_email=%s"
+    "&graph_query_params=%s" % (
+        self.GRAPH_TYPE,
+        urllib.quote(coach.email),
+        urllib.quote(urllib.quote(self.request.query_string))))
+```
+
+Sometimes, the best way to avoid long lines is to use temporary variables.  This can improve readability in any case.
+
+```py
+# Bad:
+topics_list = [t for t in topics if not (
+    (t.standalone_title == "California Standards Test: Algebra I" and t.id != "algebra-i") or
+    (t.standalone_title == "California Standards Test: Geometry" and t.id != "geometry-2"))
     ]
-initialize(FILES,
-           error=True,
-           )
-
-FILES = ['setup.cfg', 'tox.ini',]
-initialize(FILES, error=True,)
-
-These examples were taken from PEP-8.
-
-
-Source File Encoding
-A computer cannot store "letters", "numbers", "pictures" or anything else; It can only store and work with bits, which can only have binary values: yes or no, true or false, 1 or 0, etc. As you already know, a computer works with electricity; This means that an "actual" bit is the presence or absence of a blip of electricity. You would usually represent this (lack of) presence with 1 and 0.
-
-To use bits to represent anything at all besides bits, you need a set of rules. You need to convert a sequence of bits into something like letters, numbers and pictures using an encoding scheme or encoding. Examples of encoding schemes are ASCII, UTF-8, etc:
-
-The American Standard Code for Information Interchange (ASCII) is the most common format for text files in computers and on the Internet. In this type of files, each alphabetic, numeric, or special character is represented with a 7-bit binary number (a string of seven 0s or 1s).
-Unicode Worldwide Character Standard, or Unicode in short, is a system for "the interchange, processing, and display of the written texts of the diverse languages of the modern world". In short, Unicode is designed to accommodate all of the world's known writing systems. Unicode currently employs three different encodings to represent Unicode character sets: UTF-8, UTF-16 and UTF-32.
-UTF-16 is a Unicode encoding that is variable-length: code points are encoded with one or two 16-bit code units.
-UTF-8 is another type of Unicode variable-length encoding, using one to four 8-bit bytes.
-UTF-32 is a fixed-length encoding that uses exactly 32 bits per Unicode code point.
-Tip: if you want to know more about encoding, check out this post.
-
-Now, why is this important?
-
-You will have found out that strings are among the most commonly used data types in Python. As you can expect, there will be a time when you want to work with strings that either contain or entirely made up of characters that are not part of the standard ASCII set. After all, it could be that you have to work with texts that contain accented characters, such as á, ž, ç etc.
-
-Now, in Python 3, UTF-8 is the default source encoding. But, for those of you who use Python 2, you probably will already know that the default there is ASCII.
-
-But what then if you have a string that contains a non-ASCII character, like "Flügel"?
-
-When you reference the string in Python 2, you'll get the following:
-
->>> s 
-'Fl\xfcgel'
-This doesn't look like your string! What happens when you print it?
-
->>> print(s)
-Flügel
-Printing gave you the value that you assigned to the variable. The non-ASCII character ÃŒ was encoded. That's why you got back \xfc when you referenced the string. To handle this, you can make use of the .encode() and .decode() string methods. The former returns an 8-bit string version of the Unicode string, encoded in the requested encoding, while the latter interprets the string using the given encoding.
-
-
-Imports
-Importing libraries and/or modules is something that you'll often do when you're working with Python for data science. As you might already know, you should always import libraries at the start of your script.
-
-Note that if you do many imports, you should make sure to state each import on a single line.
-
-Take a look at the following table to understand this a bit better:
-
-You should use...	You should avoid...
-from config import settings
-
-
-or
-
-
-import os
-import sys
-
-import os, sys
-
-Additionally, you should take into account that there is an order that you need to respect when you're importing libraries. In general, you can follow this order:
-
-Standard library imports.
-Related third-party imports.
-Local application/library specific imports.
-Absolute and Relative Imports
-Next, it's good to know the difference between absolute and relative imports. In general, absolute imports are preferred in Python, as it adds up more readability. However, as your application becomes more complex, you can go on using the relative imports also. Implicit relative imports should never be used and have been removed in Python 3.
-
-But what are these absolute and relative imports?
-
-An absolute import is an import that uses the absolute path of the function or class, separated by .. For example,
-
-  import sklearn.linear_model.LogisticRegression
-A relative import is an import that is relative to the current position where your Python file exists. You could use this type of import if your project structure is growing, as it will make your project more readable. That means that, if you have a Python project structure like the following:
-
-  .
-  ├── __init__.py
-  ├── __init__.pyc
-  ├── __pycache__
-  │   ├── __init__.cpython-35.pyc
-  │   ├── bubble_sort.cpython-35.pyc
-  │   ├── selection_sort.cpython-35.pyc
-  ├── bubble_sort.py
-  ├── heap_sort.py
-  ├── insertion_sort.py
-  ├── insertion_sort.pyc
-  ├── merge_sort.py
-  ├── merge_sort.pyc
-  ├── quick_sort.py
-  ├── radix_sort.py
-  ├── selection_sort.py
-  ├── selection_sort.pyc
-  ├── shell_sort.py
-  ├── tests
-  │   ├── test1.py
-You could use a relative import to import the bubble sort algorithm BubbleSort, stored in bubble_sort.py in test1. That would look like this:
-
-from ..bubble_sort import BubbleSort
-If you want to know more about absolute and relative imports, you can check PEP 328.
-
-Wildcard Imports
-Lastly, you should try to avoid wildcard imports, because they do not add to the readability; You have no view on which classes, methods or variables you are using from your module, for example:
-
-from scikit import *
-
-Comments
-Comments are used for in-code documentation in Python. They add to the understanding of the code. There are lots of tools that you can use to generate documentation, such as comments and docstrings, for your own module. Comments should be more verbose so that when someone reads the code, the person would get the proper understanding of the code and how it is being used with other pieces of the code.
-
-Comments start with the # symbol. Anything written after the hashtag does not get executed by the interpreter. For example, the following code chunk will only give back "This is a Python comment".
-
-# This is a Python single line comment
-print("This is a Python comment")
-Remember: in the previous section, you read that comments should have 72 characters of line length!
-
-This being said, there are three types of comments:
-
-You use block comments to explain code that is more complex or unfamiliar to others. These are typically longer-form comments and they apply to some or all of the code that follows. Block comments are indented at the same level as the code. Each line of a block comment begins with the hashtag # and a single space. If you need to use more than one paragraph, they should be separated by a line that contains a single #.
-Take a look at the following excerpt, taken from the scikit-learn library, to understand what these comments look like:
-
-   if Gram is None or Gram is False:
-        Gram = None
-        if copy_X:
-            # force copy. setting the array to be fortran-ordered
-            # speeds up the calculation of the (partial) Gram matrix
-            # and allows to easily swap columns
-            X = X.copy('F')
-You should use inline comments sparingly, even though they can be effective when you need to explain some parts of your code. They also might help you to remember what a specific line of code means or can come in handy when you're collaborating with someone who is unfamiliar with all aspects of your code. You use inline comments on the same line of a statement, following the code itself. These comments also start with # and a single space.
-For example:
-
-counter = 0  # initialize the counter
-You write documentation strings or docstrings at the start of public modules, files, classes and methods. These type of comments start with """ and end with """:
-    """
-        This module is intended to provide functions for scientific computing 
-    """
-
-Module Level dunder Names
-Now that you have read what docstrings are, you should also know about Module Level dunders, or names with two leading and two trailing underscores, are very effective in Python. These are the special names that Python defines so that it won't get conflicted to the user-defined functions or names. For more information, you can check out this article.
-
-A module level dunder like (__all__, __author__, __version__) should be placed at the module main docstring and should be before all the import statements. You should define the from __future__ imports before any other code, except the docstrings:
-
-"""
-    Algos module consists of all the basic algorithms and their implementation
-"""
-
-from __future__ import print
-
-__all__ = ['searching', 'sorting']
-__version__ = '0.0.1'
-__author__ = 'Chitrank Dixit'
-
-import os
-import sys
-Tip: check out the following conventions for writing docstrings.
-
-
-Naming Conventions
-When you program in Python, you'll most certainly make use of a naming convention, a set of rules for choosing the character sequence that should be used for identifiers which denote variables, types, functions, and other entities in source code and documentation.
-
-If you're not sure what naming styles are out there, consider the following ones:
-
-b or a single lowercase letter;
-B or a single uppercase letter;
-lowercase
-UPPERCASE
-lower_case_with_underscores
-UPPER_CASE_WITH_UNDERSCORES
-CapitalizedWords, which is also known as CapWords, CamelCase or StudlyCaps.
-mixedCase
-Capitalized_Words_With_Underscores
-_single_leading_underscore: weak "internal use" indicator. for example, from M import * does not import objects whose name starts with an underscore.
-single_trailing_underscore_: used by convention to avoid conflicts with Python keyword, for example, Tkinter.Toplevel(master, class_='ClassName')
-__double_leading_underscore: when naming a class attribute, invokes name mangling (inside class FooBar, __boo becomes _FooBar__boo).
-__double_leading_and_trailing_underscore__: "magic" objects or attributes that live in user-controlled namespaces. For example, __init__, __import__ or __file__. You should never invent such names, but only use them as documented.
-General Naming Conventions
-The following table shows you some general guidelines on how to name your identifiers:
-
-Identifier	Convention
-Module	lowercase
-Class	CapWords
-Functions	lowercase
-Methods	lowercase
-Type variables	CapWords
-Constants	UPPERCASE
-Package	lowercase
-
-
-Do not use 'l', 'O' or 'I' as a single variable name: these characters look similar to zero (0) and (1) in some fonts.
-Generally, it's good to use short names if possible. In some cases, you can use underscores to improve readability.
-If you want to know more about the exceptions to the general naming conventions, check out this article.
-
-
-Is Your Code PEP-8 Compliant?
-After learning more about PEP-8, you're probably wondering how you can check whether or not your code actually complies with these guidelines (and more that haven't been covered in this tutorial!).
-
-Besides checking out PEP-8 yourself and learning more about it, you should definitely consider looking into the handy pep8 module, the coala package and some of the other alternatives that are described in the next sections!
-
-Python pep8 Package
-The pep8 package intends to search for PEP-8 incompatibility in your code and suggests changes that you can make to make your code follow the PEP-8.
-
-you can install pep8 module using pip.
-
-$ pip install pep8
-For example,
-
-$ pep8 --first optparse.py
-optparse.py:69:11: E401 multiple imports on one line
-optparse.py:77:1: E302 expected 2 blank lines, found 1
-optparse.py:88:5: E301 expected 1 blank line, found 0
-optparse.py:222:34: W602 deprecated form of raising exception
-optparse.py:347:31: E211 whitespace before '('
-optparse.py:357:17: E201 whitespace after '{'
-optparse.py:472:29: E221 multiple spaces before operator
-optparse.py:544:21: W601 .has_key() is deprecated, use 'in'
-You can also view the source code where the incompatibility is found with the --show-source argument:
-
-$ pep8 --show-source --show-pep8 testsuite/E40.py
-testsuite/E40.py:2:10: E401 multiple imports on one line
-import os, sys
-         ^
-    Imports should usually be on separate lines.
-
-    Okay: import os\nimport sys
-    E401: import sys, os
-Or you can display how often each error was found by adding --statistics:
-
-$ pep8 --statistics -qq Python-2.5/Lib
-232     E201 whitespace after '['
-599     E202 whitespace before ')'
-631     E203 whitespace before ','
-842     E211 whitespace before '('
-2531    E221 multiple spaces before operator
-4473    E301 expected 1 blank line, found 0
-4006    E302 expected 2 blank lines, found 1
-165     E303 too many blank lines (4)
-325     E401 multiple imports on one line
-3615    E501 line too long (82 characters)
-612     W601 .has_key() is deprecated, use 'in'
-1188    W602 deprecated form of raising exception
-Tip: also make sure to check out other modules, such as flake8, autopep8 or pylint!
-
-Analyzing Your Code with coala
-coala provides linting and fixing for all the languages but you are more concerned about Python programming here, you can install coala using pip:
-
-$ pip3 install coala-bears
-In the code chunk above, you see that you actually install coala-bears: bears are plugins or simple modules that extend the capability of your coala and vary from language to language. In this case, you want to use pep8bear, which finds the PEP-8 incompatible code and fixes that in place. You should definitely consider using this to check your Python code.
-
-$ coala -S python.bears=PEP8Bear python.files=\*\*/\*.py \
-python.default_actions=PEP8Bear:ApplyPatchAction --save
-# other output ...
-Executing section python...
-[INFO][11:03:37] Applied 'ApplyPatchAction' for 'PEP8Bear'.
-[INFO][11:03:37] Applied 'ApplyPatchAction' for 'PEP8Bear'.
-pep8online: Check Your Python Code Online
-On top of the handy pep8 module and the coala package, you can also check whether your Python code is PEP-8 compliant by going to pep8online. This site has an online editor which allows you to just paste in your code, press the "Check code" button! As a result, you'll get some feedback on what you need to improve. Nice and handy!
-
+# Good:
+bad_title_and_ids = [("California Standards Test: Algebra I", "algebra-i"),
+                     ("California Standards Test: Geometry", "geometry-2"),
+                    ]
+topics_list = [t for t in topics
+               if not (t.standalone_title, t.id) in bad_title_and_ids]
+```
+
+## Indenting continued lines properly
+
+When a logical statement is split into multiple lines and is followed by an indented line, the continued lines should be indented further to set them apart from the next logical statement.
+
+In the following example taken from http://www.python.org/dev/peps/pep-0008/#maximum-line-length, notice how the second and third lines of the if condition are indented further to differentiate them from the actual raise statement within the if block:
+
+```py
+class Rectangle(Blob):
+    def __init__(self, width, height,
+                     color='black', emphasis=None, highlight=0):
+        if (width == 0 and height == 0 and
+                color == 'red' and emphasis == 'strong' or
+                highlight > 100):
+            raise ValueError("sorry, you lose")
+```
+
+## Classes
+
+Use classes primarily as a container for data.  You can use methods
+for functionality that is "core" to the purpose of a class -- one way
+to tell is if that method has a lot of callers, rather than just one
+or two -- or when needed for method-name dispatch (e.g., having a
+bunch of different classes define their own `get_search_data()` so a
+function can call `node.get_search_data()` and get the right function
+for that node-type), but try to keep them to a minimum.  Prefer
+top-level functions instead.
+
+> Rationale: in Python, the implementation of a class needs to be in a
+  single file.  If you have a class with many methods
+  doing many different things, each with its own set of dependencies,
+  then the file defining that class ends up with a huge number of
+  dependencies.  This can make the class hard to use, since importing
+  it may cause circular imports -- or at the least, bloat your
+  dependency graph.
+
+For the same reason, prefer one class per file.  (You can make
+exceptions for classes that are very closely related, or a class that
+is used primarily as a member of another class.)
 
