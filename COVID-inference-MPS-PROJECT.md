@@ -32,7 +32,7 @@ https://ocw.cs.pub.ro/courses/mps/proiect/proiect-1
 
 
 # Upload la imaginea arhitecturală
-![SCHEMA](https://ibb.co/bFhmQs7)
+![SCHEMA](https://ibb.co/bFhmQs7 | width=100)
 
 # Resurse folosite
 
