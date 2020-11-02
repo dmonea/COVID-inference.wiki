@@ -1,4 +1,22 @@
 # Prezentarea generală a proiectului
+Construim un sistem de detectare a șansei de infectare cu COVID a unui pacient folosind informații medicale primite.
+Datele primite vor fi sub urmatorul format:
+* instituția
+* sursă
+* sex
+* vârstă
+* dată debut
+* simptome declarate
+* simptome declarate
+* dată internare
+* simptome raportate la internare
+* diagnostic și semne de internare
+* istoric de călătorie
+* mijloace de transport
+* folosite
+* confirmare contact cu o persoană infectată
+* data rezultat testare
+* rezultat testare
 
 
 ## Link către cerință
@@ -21,7 +39,7 @@ https://ocw.cs.pub.ro/courses/mps/proiect/proiect-1
 
 # Stabilit și documentat în GitHub
 ## Limbaj de programare folosit
-python3
+* python3
 
 ## Framework-uri
 * tornado
