@@ -33,6 +33,8 @@ https://ocw.cs.pub.ro/courses/mps/proiect/proiect-1
 
 # Upload la imaginea arhitecturală
 
+![](https://imgur.com/RHSG4pT)
+
 # Resurse folosite
 
 # Milestone-uri
