@@ -24,6 +24,12 @@ https://ocw.cs.pub.ro/courses/mps/proiect/proiect-1
 python3
 
 ## Framework-uri
+* tornado
+* pandas
+* numpy
+* tensorflow
+* sklearn
+* keras
 
 ## Biblioteci
 * import datetime
@@ -36,7 +42,7 @@ python3
 * import numpy as np
 * import pandas as pd
 * import matplotlib.pyplot as plt
-* from constants import *
+* from constants import
 * from dateutil.parser import parse
 * from pandas.io.parsers import ParserError
 * from dateparser.search import search_dates
