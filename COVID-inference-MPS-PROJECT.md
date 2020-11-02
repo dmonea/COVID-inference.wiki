@@ -48,7 +48,8 @@ python3
 * from dateparser.search import search_dates
 
 
-# Coding Style (conform standardului PEP-8) (https://github.com/Khan/style-guides/edit/master/style/python.md)
+# Coding Style (conform standardului PEP-8) 
+### https://github.com/Khan/style-guides/edit/master/style/python.md
 * pip/pip3 install pep8
 * pep8 --first file.py
 
