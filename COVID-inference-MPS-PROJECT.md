@@ -1,4 +1,4 @@
-![](https://imgur.com/a/RNGbn6f)# Prezentarea generală a proiectului
+# Prezentarea generală a proiectului
 Construim un sistem de detectare a șansei de infectare cu COVID a unui pacient folosind informații medicale primite.
 Datele primite vor fi sub urmatorul format:
 * instituția
@@ -32,7 +32,7 @@ https://ocw.cs.pub.ro/courses/mps/proiect/proiect-1
 
 
 # Upload la imaginea arhitecturală
-![SCHEMA](https://ibb.co/bFhmQs7 | width=100)
+[SCHEMA](https://ibb.co/bFhmQs7)
 
 # Resurse folosite
 
