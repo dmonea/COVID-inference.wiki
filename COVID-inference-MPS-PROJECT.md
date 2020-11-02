@@ -1,4 +1,4 @@
-# Prezentarea generală a proiectului
+![](https://imgur.com/a/RNGbn6f)# Prezentarea generală a proiectului
 Construim un sistem de detectare a șansei de infectare cu COVID a unui pacient folosind informații medicale primite.
 Datele primite vor fi sub urmatorul format:
 * instituția
